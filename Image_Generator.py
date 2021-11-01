@@ -5,9 +5,12 @@ import sys
 dir = os.path.dirname(bpy.data.filepath)
 sys.path.append(dir)
 
+sys.modules.values()
+
 import time
 import json
 import importlib
+#from PIL.PngImagePlugin import PngImageFile, PngInfo
 
 import config
 
@@ -83,14 +86,29 @@ def render_and_save_NFTs():
         fullImagePath = images_path + slash + "{}.jpeg".format(name)
 
         bpy.context.scene.render.filepath = fullImagePath
+        bpy.context.scene.render.image_settings.file_format = fileFormat
         bpy.ops.render.render(write_still=True)
         print("Completed {} render. Time: ".format(name) + "%.4f seconds" % (time.time() - time_start_2))
 
+        #Image meta data stuff, for future implementation, doesn't work right now:
+        '''
         def imageMetaData():
-            '''
+
             This function adds meta data to the image that was just generated.
-            '''
+
             meta = {}
+            meta[imageName + " DNA"] = a
+            meta["NFT Record hierarchy"] = hierarchy
+            metaString = json.dumps(meta)
+
+            image = name + "." + fileFormat.lower()
+
+            targetImage = PngImageFile(image)
+
+            metaData = PngInfo().add_text(metaString, "test")
+
+            targetImage.save(image, pnginfo = metaData)
+        '''
 
         x += 1
 
